@@ -44,7 +44,9 @@ func (v *validator) IsValidRedirect(redirect string) bool {
 		// The user didn't specify a redirect.
 		// In this case, we expect the proxt to fallback to `/`
 		return false
-	case strings.HasPrefix(redirect, "/") && !strings.HasPrefix(redirect, "//") && !invalidRedirectRegex.MatchString(redirect):
+	case strings.HasPrefix(redirect, "/") && !strings.HasPrefix(redirect, "//") &&
+		!strings.HasPrefix(redirect, `/\`) && !strings.ContainsAny(redirect, "\t\r\n") &&
+		!invalidRedirectRegex.MatchString(redirect):
 		return true
 	case strings.HasPrefix(redirect, "http://") || strings.HasPrefix(redirect, "https://"):
 		redirectURL, err := url.Parse(redirect)

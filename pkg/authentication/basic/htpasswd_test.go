@@ -70,20 +70,26 @@ var _ = Describe("HTPasswd Suite", func() {
 		}
 
 		Context("load from file", func() {
-			Context("with sha1 entries", func() {
-				const filePath = "./test/htpasswd-sha1.txt"
+			DescribeTable("rejects files with legacy SHA-1 entries",
+				func(filePath string) {
+					validator, err := NewHTPasswdValidator(filePath)
+					Expect(validator).To(BeNil())
+					Expect(err).To(MatchError(ContainSubstring("recreate entries with htpasswd -B (bcrypt)")))
+				},
+				Entry("SHA-1 only", "./test/htpasswd-sha1.txt"),
+				Entry("mixed SHA-1 and bcrypt", "./test/htpasswd-mixed.txt"),
+			)
 
-				assertHtpasswdMapFromFile(filePath)
+			It("rejects a legacy entry followed by a bcrypt entry", func() {
+				_, err := createHtpasswdMap([][]string{
+					{user1, "{SHA}Dvs/L78raajL4jEAHPkwflQXJzI="},
+					{adminUser, "$2y$05$SXWrNM7ldtbRzBvUC3VXyOvUeiUcP45XPwM93P5eeGOEPIiAZmJjC"},
+				})
+				Expect(err).To(MatchError(ContainSubstring(user1)))
 			})
 
 			Context("with bcrypt entries", func() {
 				const filePath = "./test/htpasswd-bcrypt.txt"
-
-				assertHtpasswdMapFromFile(filePath)
-			})
-
-			Context("with mixed entries", func() {
-				const filePath = "./test/htpasswd-mixed.txt"
 
 				assertHtpasswdMapFromFile(filePath)
 			})

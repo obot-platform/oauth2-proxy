@@ -6,7 +6,12 @@
 
 ## Breaking Changes
 
+- Htpasswd files now require bcrypt for every entry. Recreate legacy SHA-1 entries with `htpasswd -B` before upgrading.
+
 ## Changes since v7.15.6
+
+- Serve fallback errors as plain text and tighten validation of relative redirect URLs.
+- Update `golang.org/x/crypto` to the revision that removes the legacy OpenPGP package.
 
 # V7.15.6
 

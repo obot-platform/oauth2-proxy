@@ -137,11 +137,7 @@ func (w *WriterFuncs) WriteErrorPage(rw http.ResponseWriter, opts ErrorPageOpts)
 		return
 	}
 
-	rw.WriteHeader(opts.Status)
-	errMsg := fmt.Sprintf("%d - %v", opts.Status, opts.AppError)
-	if _, err := rw.Write([]byte(errMsg)); err != nil {
-		rw.WriteHeader(http.StatusInternalServerError)
-	}
+	http.Error(rw, fmt.Sprintf("%d - %s", opts.Status, opts.AppError), opts.Status)
 }
 
 // ProxyErrorHandler implements the Writer interface.

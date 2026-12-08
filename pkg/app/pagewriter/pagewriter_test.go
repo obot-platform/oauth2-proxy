@@ -194,7 +194,7 @@ var _ = Describe("Writer", func() {
 			Entry("With no override", writerFuncsTableInput{
 				writer:         &WriterFuncs{},
 				expectedStatus: 500,
-				expectedBody:   "500 - application error",
+				expectedBody:   "500 - application error\n",
 			}),
 			Entry("With an override function", writerFuncsTableInput{
 				writer: &WriterFuncs{
@@ -207,6 +207,17 @@ var _ = Describe("Writer", func() {
 				expectedBody:   "12345 <redirectURL>",
 			}),
 		)
+
+		It("serves a fallback error as plain text", func() {
+			rw := httptest.NewRecorder()
+			rw.Header().Set("Content-Type", "text/html")
+			(&WriterFuncs{}).WriteErrorPage(rw, ErrorPageOpts{
+				Status:   http.StatusBadRequest,
+				AppError: "invalid request",
+			})
+			Expect(rw.Result().Header.Get("Content-Type")).To(Equal("text/plain; charset=utf-8"))
+			Expect(rw.Result().Header.Get("X-Content-Type-Options")).To(Equal("nosniff"))
+		})
 
 		DescribeTable("ProxyErrorHandler",
 			func(in writerFuncsTableInput) {
@@ -224,7 +235,7 @@ var _ = Describe("Writer", func() {
 			Entry("With no override", writerFuncsTableInput{
 				writer:         &WriterFuncs{},
 				expectedStatus: 502,
-				expectedBody:   "502 - proxy error",
+				expectedBody:   "502 - proxy error\n",
 			}),
 			Entry("With an override function for the proxy handler", writerFuncsTableInput{
 				writer: &WriterFuncs{
