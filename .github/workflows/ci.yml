@@ -36,6 +36,17 @@ jobs:
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
         fetch-depth: 0
+        persist-credentials: false
+
+    - name: Fetch upstream release ancestry
+      # Go uses reachable release tags to derive the binary's module version.
+      # This fork carries the release commit but does not publish upstream tags.
+      run: |
+        release_ref=refs/tags/v7.15.6
+        release_commit=ea755ac07aa200acc22e02f95d25b91de6c9fe20
+        git fetch --no-tags https://github.com/oauth2-proxy/oauth2-proxy.git "${release_ref}:${release_ref}"
+        test "$(git rev-parse "${release_ref}^{commit}")" = "$release_commit"
+        git merge-base --is-ancestor "$release_commit" HEAD
 
     - name: Get Go version
       run: |
