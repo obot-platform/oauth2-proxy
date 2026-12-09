@@ -10,6 +10,7 @@
 
 ## Changes since v7.15.6
 
+- Derive the CI binary's Go module version from its verified upstream release ancestry.
 - Serve fallback errors as plain text and tighten validation of relative redirect URLs.
 - Update `golang.org/x/crypto` to the revision that removes the legacy OpenPGP package.
 
